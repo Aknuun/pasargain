@@ -1,0 +1,17 @@
+name: bootstrap-package
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and push bootstrap image
+        run: |
+          printf 'FROM scratch\nLABEL org.opencontainers.image.source="https://github.com/Aknuun/pasargain"\n' > Dockerfile.bootstrap
+          docker build -f Dockerfile.bootstrap -t ghcr.io/aknuun/pasargain:bootstrap .
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push ghcr.io/aknuun/pasargain:bootstrap
